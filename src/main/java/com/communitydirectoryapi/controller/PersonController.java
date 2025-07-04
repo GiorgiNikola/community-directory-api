@@ -2,11 +2,12 @@ package com.communitydirectoryapi.controller;
 
 import com.communitydirectoryapi.dto.PersonRequest;
 import com.communitydirectoryapi.dto.PersonResponse;
+import com.communitydirectoryapi.exception.PersonNotFoundException;
 import com.communitydirectoryapi.model.Person;
 import com.communitydirectoryapi.projection.PersonView;
 import com.communitydirectoryapi.service.PersonService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
@@ -19,8 +20,14 @@ import java.util.List;
 public class PersonController {
     PersonService personService;
 
+    @GetMapping("/exception")
+    public void throwsException(){
+        throw new PersonNotFoundException(15L);
+    }
+
+    // PersonRequest dto has validations
     @PostMapping()
-    public Person postPerson(@RequestBody PersonRequest person) {
+    public Person postPerson(@RequestBody @Valid PersonRequest person) {
         return personService.createPerson(person);
     }
 
@@ -35,7 +42,7 @@ public class PersonController {
     }
 
     @PutMapping("/{id}")
-    public PersonResponse updatePerson(@PathVariable(name = "id") Long id, @RequestBody PersonRequest person) {
+    public PersonResponse updatePerson(@PathVariable(name = "id") Long id, @RequestBody @Valid PersonRequest person) {
         return personService.updatePerson(id, person);
     }
 

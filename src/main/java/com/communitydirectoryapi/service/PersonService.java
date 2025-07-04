@@ -2,6 +2,7 @@ package com.communitydirectoryapi.service;
 
 import com.communitydirectoryapi.dto.PersonRequest;
 import com.communitydirectoryapi.dto.PersonResponse;
+import com.communitydirectoryapi.exception.PersonNotFoundException;
 import com.communitydirectoryapi.model.Person;
 import com.communitydirectoryapi.projection.PersonView;
 import com.communitydirectoryapi.repository.PersonRepository;
@@ -9,6 +10,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @AllArgsConstructor
 @Service
@@ -34,7 +37,7 @@ public class PersonService {
                         person.getEmail(),
                         person.getProfession()
                 ))
-                .orElse(null);
+                .orElseThrow(() -> new PersonNotFoundException(id));
     }
 
     public Page<PersonView> getPeople(Pageable pageable) {
@@ -42,22 +45,19 @@ public class PersonService {
     }
 
     public PersonResponse updatePerson(Long id, PersonRequest updatedPerson) {
-        Person person = personRepository.findById(id)
-                .map(person1 -> {
-                    person1.setFirstName(updatedPerson.firstName());
-                    person1.setLastName(updatedPerson.lastName());
-                    person1.setBirthDate(updatedPerson.birthDate());
-                    person1.setEmail(updatedPerson.email());
-                    person1.setProfession(updatedPerson.profession());
-                    return personRepository.save(person1);
-                })
-                .orElse(null);
+        Optional<Person> personOptional = personRepository.findById(id);
+        Person person;
+        if (personOptional.isPresent()) {
+            person = personOptional.get();
+        } else {
+            throw new PersonNotFoundException(id);
+        }
         return new PersonResponse(
                 person.getId(),
-                person.getFirstName(),
-                person.getLastName(),
-                person.getEmail(),
-                person.getProfession()
+                updatedPerson.firstName(),
+                updatedPerson.lastName(),
+                updatedPerson.email(),
+                updatedPerson.profession()
         );
     }
 
